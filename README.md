@@ -23,6 +23,7 @@ The config degrades gracefully without these.
 | foot | `TERMINAL` is set to it | `foot` | `foot` |
 | ripgrep | Not aliased, but the intended `grep` replacement | `ripgrep` | `ripgrep` |
 | fd | Not aliased, but the intended `find` replacement | `fd-find` | `fd` |
+| fastfetch | System summary, to check a new setup | `fastfetch` | `fastfetch` |
 
 ### Desktop
 
@@ -81,6 +82,19 @@ yadm alt
 ```
 
 At login, choose the session that runs `start-sway` ("Sway (Start Script)" on Arch).
+
+### Check that it worked
+
+Log in to the Sway session, then run:
+
+```sh
+yadm status                                  # clean
+fastfetch                                    # WM: Sway, Shell: zsh, Terminal: foot, font SauceCodePro at 10pt
+systemctl --user is-active waybar swayidle   # both "active"
+swaymsg -t get_outputs | grep -i output      # laptop display should be eDP-1, as waybar expects
+notify-send test                             # notification in mako's style
+pkexec true                                  # graphical password prompt
+```
 
 ## Updating plugins
  

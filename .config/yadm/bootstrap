@@ -21,6 +21,7 @@ fedora_packages=(
     zsh git less        # shell
     neovim              # editor
     bat ripgrep fd-find # cli tools
+    fastfetch
     foot                # desktop
     # sway-config-fedora ships start-sway and its session entry
     sway sway-config-fedora sway-systemd
@@ -35,7 +36,7 @@ fedora_packages=(
 arch_packages=(
     zsh git less
     neovim
-    bat ripgrep fd
+    bat ripgrep fd fastfetch
     foot
     sway swaybg xorg-xwayland
     waybar rofi mako swayidle swaylock
