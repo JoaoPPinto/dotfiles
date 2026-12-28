@@ -2,6 +2,7 @@ require("lazy").setup({
 	spec = {
 		{ import = "plugins.colorscheme" },
 		{ import = "plugins.mini" },
+		{ import = "plugins.nvimtree" },
 		{ import = "plugins.which_key" },
 		{ import = "plugins.treesitter" },
 		{ import = "plugins.conform" },
