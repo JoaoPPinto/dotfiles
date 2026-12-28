@@ -22,6 +22,14 @@ fedora_packages=(
     neovim              # editor
     bat ripgrep fd-find # cli tools
     foot                # desktop
+    # sway-config-fedora ships start-sway and its session entry
+    sway sway-config-fedora sway-systemd
+    waybar rofi mako swayidle swaylock
+    # desktop helpers used by the key bindings
+    brightnessctl playerctl pavucontrol pulseaudio-utils grimshot
+    libnotify wl-clipboard
+    # fonts (SauceCodePro Nerd Font is not packaged, see below)
+    google-roboto-fonts fontawesome-6-free-fonts
 )
 
 arch_packages=(
@@ -29,7 +37,48 @@ arch_packages=(
     neovim
     bat ripgrep fd
     foot
+    sway swaybg xorg-xwayland
+    waybar rofi mako swayidle swaylock
+    brightnessctl playerctl pavucontrol libpulse sway-contrib
+    libnotify wl-clipboard lxqt-policykit
+    ttf-sourcecodepro-nerd ttf-roboto otf-font-awesome
 )
+
+# --- Distro-specific helpers -------------------------------------------------
+# sway-systemd is only in the AUR. No --noconfirm, so the PKGBUILD can be reviewed.
+install_sway_systemd_aur() {
+    pacman -Qq sway-systemd >/dev/null 2>&1 && return
+    if ! command -v paru >/dev/null; then
+        # CachyOS has paru in its repos; plain Arch does not.
+        sudo pacman -S --needed --noconfirm paru 2>/dev/null \
+            || abort "paru is needed to install sway-systemd from the AUR. Install it and re-run."
+    fi
+    paru -S --needed sway-systemd
+}
+
+# Fedora gets these from sway-config-fedora.
+install_sway_session() {
+    local lib="$HOME/.config/sway/lib"
+    sudo install -Dm755 "$lib/start-sway" /usr/bin/start-sway
+    sudo install -Dm644 "$lib/sway-startscript.desktop" \
+        /usr/share/wayland-sessions/sway-script.desktop
+}
+
+install_nerd_font() {
+    [[ -n "$(fc-list 'SauceCodePro Nerd Font Mono')" ]] && return
+    local url="https://github.com/ryanoasis/nerd-fonts/releases/latest/download/SourceCodePro.tar.xz"
+    local dest="${XDG_DATA_HOME:-$HOME/.local/share}/fonts/SauceCodePro"
+    local archive
+    archive="$(mktemp)"
+    if curl -fsSL "$url" -o "$archive"; then
+        mkdir -p "$dest"
+        tar -xJf "$archive" -C "$dest"
+        fc-cache -f "$dest"
+    else
+        warn "Could not download SauceCodePro Nerd Font from $url"
+    fi
+    rm -f "$archive"
+}
 
 # --- Detect distro -----------------------------------------------------------
 [[ -r /etc/os-release ]] || abort "/etc/os-release not found"
@@ -46,8 +95,25 @@ esac
 require_sudo
 log "Installing packages for ${ID} (${family})"
 case "$family" in
-    fedora) sudo dnf install -y "${fedora_packages[@]}" ;;
-    arch)   sudo pacman -S --needed --noconfirm "${arch_packages[@]}" ;;
+    fedora)
+        # --allowerasing: sway-config-fedora replaces sway-config-upstream
+        sudo dnf install -y --allowerasing "${fedora_packages[@]}"
+        # The Sway spin ships dunst, which competes with mako for notifications.
+        # rpm -e refuses if another package needs it, instead of removing that too.
+        if rpm -q dunst >/dev/null 2>&1; then
+            log "Removing dunst in favour of mako"
+            sudo rpm -e dunst || warn "Could not remove dunst; it may be used instead of mako"
+        fi
+        log "Installing SauceCodePro Nerd Font"
+        install_nerd_font
+        ;;
+    arch)
+        sudo pacman -S --needed --noconfirm "${arch_packages[@]}"
+        log "Installing sway-systemd"
+        install_sway_systemd_aur
+        log "Installing the Sway session files"
+        install_sway_session
+        ;;
 esac
 
 # --- Plugin submodules -------------------------------------------------------
@@ -59,6 +125,13 @@ log "Creating zsh cache and data directories"
 mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}/zsh" \
          "${XDG_DATA_HOME:-$HOME/.local/share}/zsh"
 
+# --- User services -----------------------------------------------------------
+# Started with graphical-session.target. mako starts on demand through D-Bus.
+log "Enabling user services"
+{ systemctl --user daemon-reload \
+    && systemctl --user enable waybar.service swayidle.service; } \
+    || warn "Could not enable them; run: systemctl --user enable waybar.service swayidle.service"
+
 # --- Default shell -----------------------------------------------------------
 zsh_path="$(command -v zsh)"
 if [[ "${SHELL:-}" != "$zsh_path" ]]; then
@@ -66,4 +139,4 @@ if [[ "${SHELL:-}" != "$zsh_path" ]]; then
     chsh -s "$zsh_path" || warn "chsh failed; run it manually: chsh -s $zsh_path"
 fi
 
-log "Done. Log out and back in for the shell change to take effect."
+log "Done. Log out and back in, choosing the start-sway session at login."

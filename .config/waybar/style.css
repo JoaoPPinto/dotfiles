@@ -12,7 +12,7 @@
     border: none;
     border-radius: 0;
     /* `otf-font-awesome` is required to be installed for icons */
-    font-family: Roboto, "Font Awesome 6 Free", sans-serif;
+    font-family: Roboto, "Font Awesome 7 Free", "Font Awesome 6 Free", sans-serif;
     font-size: 13px;
     font-weight: 500;
     min-height: 0;

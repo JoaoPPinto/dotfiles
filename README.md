@@ -24,11 +24,45 @@ The config degrades gracefully without these.
 | ripgrep | Not aliased, but the intended `grep` replacement | `ripgrep` | `ripgrep` |
 | fd | Not aliased, but the intended `find` replacement | `fd-find` | `fd` |
 
+### Desktop
+
+| Tool | Why | Fedora | Arch / CachyOS |
+|---|---|---|---|
+| sway | Compositor | `sway` | `sway` `swaybg` `xorg-xwayland` |
+| start-sway | Session script, loads `sway/environment` | `sway-config-fedora` | copied from this repo |
+| sway-systemd | Session targets, cgroups, XDG autostart | `sway-systemd` | `sway-systemd` (AUR) |
+| waybar, rofi, mako | Bar, launcher, notifications | same names | same names |
+| lxqt-policykit | Graphical admin password prompts | pulled in by `sway-config-fedora` | `lxqt-policykit` |
+| swayidle, swaylock | Idle and lock | same names | same names |
+| brightnessctl, playerctl, pavucontrol | Brightness, media and volume | same names | same names |
+| pactl | Volume keys | `pulseaudio-utils` | `libpulse` |
+| grimshot | Screenshots | `grimshot` | `sway-contrib` |
+| notify-send, wl-copy | Notifications, clipboard | `libnotify` `wl-clipboard` | `libnotify` `wl-clipboard` |
+| SauceCodePro Nerd Font | Terminal font | downloaded from Nerd Fonts | `ttf-sourcecodepro-nerd` |
+| Roboto, Font Awesome | Waybar text and icons | `google-roboto-fonts` `fontawesome-6-free-fonts` | `ttf-roboto` `otf-font-awesome` |
+
+Optional: the Gruvbox-Plus-Dark icon theme, used by rofi.
+
 ## Setup on a new machine
  
+Install `yadm` and `git`, plus [`paru`](https://github.com/Morganamilo/paru) on plain
+Arch (CachyOS has it in its repos). Then clone, and accept the prompt to run the bootstrap:
+
 ```sh
 yadm clone https://github.com/JoaoPPinto/dotfiles.git
 ```
+
+The bootstrap installs everything above except the optional icon theme. On Fedora it also
+removes `dunst`, which the Sway spin installs, so that mako handles notifications.
+
+On Nvidia machines, also set the class:
+
+```sh
+yadm config --add local.class nvidia
+yadm alt
+```
+
+At login, choose the session that runs `start-sway` ("Sway (Start Script)" on Arch).
 
 ## Updating plugins
  
