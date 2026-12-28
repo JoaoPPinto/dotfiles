@@ -117,6 +117,15 @@ case "$family" in
         ;;
 esac
 
+# kanshi switches monitor layouts, which only laptops need.
+if yadm config --get-all local.class | grep -qx laptop; then
+    log "Installing kanshi"
+    case "$family" in
+        fedora) sudo dnf install -y kanshi ;;
+        arch)   sudo pacman -S --needed --noconfirm kanshi ;;
+    esac
+fi
+
 # --- Plugin submodules -------------------------------------------------------
 log "Fetching submodules"
 yadm submodule update --init --recursive

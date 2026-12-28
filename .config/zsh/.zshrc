@@ -77,4 +77,13 @@ if [ -f ${ZDOTDIR}/.aliases ]; then
 	. ${ZDOTDIR}/.aliases
 fi
 
+typeset -U path
+[[ -d $HOME/.local/bin ]] && path=($HOME/.local/bin $path)
+
+# Machine-specific settings, not tracked by git
+if [ -f ${ZDOTDIR}/.zshrc.local ]; then
+	. ${ZDOTDIR}/.zshrc.local
+fi
+
+# Must stay last
 source ${ZDOTDIR}/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh

@@ -1,0 +1,3 @@
+# Machine-specific settings, sourced by .zshrc
+.zshrc.local
+.zcompdump*

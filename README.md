@@ -39,6 +39,7 @@ The config degrades gracefully without these.
 | pactl | Volume keys | `pulseaudio-utils` | `libpulse` |
 | grimshot | Screenshots | `grimshot` | `sway-contrib` |
 | notify-send, wl-copy | Notifications, clipboard | `libnotify` `wl-clipboard` | `libnotify` `wl-clipboard` |
+| kanshi | Monitor layouts, `laptop` class only | `kanshi` | `kanshi` |
 | SauceCodePro Nerd Font | Terminal font | downloaded from Nerd Fonts | `ttf-sourcecodepro-nerd` |
 | Roboto, Font Awesome | Waybar text and icons | `google-roboto-fonts` `fontawesome-6-free-fonts` | `ttf-roboto` `otf-font-awesome` |
 
@@ -65,21 +66,33 @@ echo "d8c2d661725b98e9910e4a59b58beed5cfb01f5196a825a08668ff0887f7441d  /tmp/yad
   && sudo install -m755 /tmp/yadm /usr/local/bin/yadm
 ```
 
-Then clone, and accept the prompt to run the bootstrap:
+Then clone without running the bootstrap yet:
 
 ```sh
-yadm clone https://github.com/JoaoPPinto/dotfiles.git
+yadm clone --no-bootstrap https://github.com/JoaoPPinto/dotfiles.git
 ```
 
-The bootstrap installs everything above except the optional icon theme. On Fedora it also
-removes `dunst`, which the Sway spin installs, so that mako handles notifications.
+Set the classes that apply to the machine, if any:
 
-On Nvidia machines, also set the class:
+| Class | For | What it does |
+|---|---|---|
+| `laptop` | Laptops | Installs and starts kanshi, for switching monitor layouts |
+| `desktop` | The desktop PC | Fixed two-monitor layout, waybar on `DP-3` |
+| `nvidia` | Proprietary Nvidia driver | Nvidia graphics settings |
 
 ```sh
-yadm config --add local.class nvidia
+yadm config --add local.class laptop   # repeat for each class
 yadm alt
 ```
+
+Then run the bootstrap:
+
+```sh
+yadm bootstrap
+```
+
+It installs everything above except the optional icon theme. On Fedora it also removes
+`dunst`, which the Sway spin installs, so that mako handles notifications.
 
 At login, choose the session that runs `start-sway` ("Sway (Start Script)" on Arch).
 
@@ -94,6 +107,16 @@ systemctl --user is-active waybar swayidle   # both "active"
 swaymsg -t get_outputs | grep -i output      # laptop display should be eDP-1, as waybar expects
 notify-send test                             # notification in mako's style
 pkexec true                                  # graphical password prompt
+```
+
+## Machine-specific shell settings
+
+Put exports, `PATH` entries and completions that only one machine needs in
+`~/.config/zsh/.zshrc.local`. `.zshrc` loads it if it exists, and git ignores it. For example:
+
+```sh
+. "$HOME/.cargo/env"            # rust
+source <(kubectl completion zsh) # kubectl
 ```
 
 ## Updating plugins
