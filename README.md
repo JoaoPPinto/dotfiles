@@ -45,8 +45,26 @@ Optional: the Gruvbox-Plus-Dark icon theme, used by rofi.
 
 ## Setup on a new machine
  
-Install `yadm` and `git`, plus [`paru`](https://github.com/Morganamilo/paru) on plain
-Arch (CachyOS has it in its repos). Then clone, and accept the prompt to run the bootstrap:
+First install `git` and `yadm`.
+
+**Arch / CachyOS:** plain Arch also needs [`paru`](https://github.com/Morganamilo/paru)
+(CachyOS has it in its repos).
+
+```sh
+sudo pacman -S git yadm
+```
+
+**Fedora:** `yadm` is not in the repos, so install the released script. `dnf` won't update
+it; to upgrade, repeat this with a newer version and its checksum.
+
+```sh
+sudo dnf install git
+curl -fsSL -o /tmp/yadm https://raw.githubusercontent.com/yadm-dev/yadm/3.5.0/yadm
+echo "d8c2d661725b98e9910e4a59b58beed5cfb01f5196a825a08668ff0887f7441d  /tmp/yadm" | sha256sum -c \
+  && sudo install -m755 /tmp/yadm /usr/local/bin/yadm
+```
+
+Then clone, and accept the prompt to run the bootstrap:
 
 ```sh
 yadm clone https://github.com/JoaoPPinto/dotfiles.git
